@@ -21,6 +21,7 @@ jobs:
         os:
           - { id: ubuntu-22.04, name: jammy }
           - { id: ubuntu-24.04, name: noble }
+          - { id: ubuntu-26.04, name: resolute }
         compiler:
           - 'clang-13'
           - 'clang-14'
@@ -37,7 +38,8 @@ jobs:
           - 'gcc-12'
           - 'gcc-13'
           - 'gcc-14'
-          #- 'gcc-15'
+          - 'gcc-15'
+          - 'gcc-16'
         cpp_std:
           - 'c++11'
           - 'c++14'
@@ -46,10 +48,15 @@ jobs:
           # These versions are not supported by the toolchain PPA
           - { os: { id: ubuntu-22.04 }, compiler: gcc-14 }
           - { os: { id: ubuntu-22.04 }, compiler: gcc-15 }
+          - { os: { id: ubuntu-22.04 }, compiler: gcc-16 }
+          - { os: { id: ubuntu-24.04 }, compiler: gcc-15 }
+          - { os: { id: ubuntu-24.04 }, compiler: gcc-16 }
           - { os: { id: ubuntu-24.04 }, compiler: clang-13 }
           - { os: { id: ubuntu-24.04 }, compiler: clang-14 }
           - { os: { id: ubuntu-24.04 }, compiler: clang-15 }
           - { os: { id: ubuntu-24.04 }, compiler: clang-16 }
+          - { os: { id: ubuntu-26.04 }, compiler: gcc-9 }
+          - { os: { id: ubuntu-26.04 }, compiler: gcc-10 }
       fail-fast: false
     steps:
       - name: Runtime environment
@@ -97,7 +104,7 @@ jobs:
           sudo dpkg --install --force-breaks $PACKAGE
         working-directory: ${{ runner.temp }}
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           lfs: true
           submodules: true
@@ -138,13 +145,13 @@ jobs:
           gcovr -r .. -x coverage.xml --gcov-executable "$GCOV" -e ../deps -e ../test
       - name: Upload failure logs
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: logs-${{ matrix.os.id }}-${{ matrix.cpp_std }}
           path: ${{ github.workspace }}/build
           retention-days: 5
       - name: Codecov
         if: success()
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
