@@ -23,7 +23,7 @@ jobs:
       - name: Setup GCC
         shell: bash
         run: |
-          CC=gcc-10
+          CC=gcc-16
           CXX=${CC/#gcc/g++}
           sudo apt-add-repository ppa:ubuntu-toolchain-r/test
           sudo apt-get update
